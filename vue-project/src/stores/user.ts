@@ -1,30 +1,94 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { login as loginApi, type LoginResult } from '@/api/user'
+import { fetchAuthSession, login as loginApi, type AuthUser } from '@/api/user'
+import { clearAuth, getAuthToken, getAuthUser, saveAuth } from '@/api/authStorage'
+
+export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous'
 
 export const useUserStore = defineStore('user', () => {
-  const token = ref(localStorage.getItem('token') ?? '')
-  const user = ref<LoginResult['user'] | null>(
-    JSON.parse(localStorage.getItem('user') ?? 'null'),
-  )
+  const initialToken = getAuthToken()
+  const token = ref(initialToken)
+  const user = ref<AuthUser | null>(getAuthUser())
+  const authStatus = ref<AuthStatus>(initialToken ? 'unknown' : 'anonymous')
+
+  let sessionRequest: Promise<AuthUser | null> | null = null
+  let authRevision = 0
 
   // 管理员判断放在 store 里，菜单、路由守卫、页面三处共用同一份逻辑
   const isAdmin = computed(() => user.value?.role === 'admin')
 
+  function markAnonymous() {
+    token.value = ''
+    user.value = null
+    authStatus.value = 'anonymous'
+    clearAuth()
+  }
+
   async function login(username: string, password: string) {
     const res = await loginApi(username, password)
+    authRevision += 1
     token.value = res.data.token
     user.value = res.data.user
-    localStorage.setItem('token', res.data.token)
-    localStorage.setItem('user', JSON.stringify(res.data.user))
+    authStatus.value = 'authenticated'
+    saveAuth(res.data.token, res.data.user)
   }
 
   function logout() {
-    token.value = ''
-    user.value = null
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    authRevision += 1
+    sessionRequest = null
+    markAnonymous()
   }
 
-  return { token, user, isAdmin, login, logout }
+  async function verifySession(): Promise<AuthUser | null> {
+    const verificationToken = token.value
+    const verificationRevision = authRevision
+
+    try {
+      const res = await fetchAuthSession()
+
+      // 校验期间发生退出或重新登录时，不能在旧请求返回后覆盖新状态
+      if (verificationRevision !== authRevision || token.value !== verificationToken) {
+        return user.value
+      }
+
+      token.value = verificationToken
+      user.value = res.data
+      authStatus.value = 'authenticated'
+      saveAuth(verificationToken, res.data)
+      return res.data
+    } catch {
+      // fail-closed：网络错误、401 或非法会话都不允许继续访问受保护页面
+      if (verificationRevision === authRevision && token.value === verificationToken) {
+        authRevision += 1
+        markAnonymous()
+      }
+      return null
+    }
+  }
+
+  function ensureSession(): Promise<AuthUser | null> {
+    if (!token.value) {
+      if (authStatus.value !== 'anonymous' || user.value) {
+        markAnonymous()
+      }
+      return Promise.resolve(null)
+    }
+
+    if (authStatus.value === 'authenticated') {
+      return Promise.resolve(user.value)
+    }
+
+    if (!sessionRequest) {
+      const pending = verifySession().finally(() => {
+        if (sessionRequest === pending) {
+          sessionRequest = null
+        }
+      })
+      sessionRequest = pending
+    }
+
+    return sessionRequest
+  }
+
+  return { token, user, authStatus, isAdmin, ensureSession, login, logout }
 })

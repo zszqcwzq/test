@@ -35,22 +35,23 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const userStore = useUserStore()
+  const authUser = await userStore.ensureSession()
 
-  // 未登录：除了公开页，一律回登录页，并记住原地址
-  if (!to.meta.public && !userStore.token) {
+  // 会话验证失败：公开页放行，其余页面回登录页并记住完整原地址
+  if (!authUser && !to.meta.public) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
 
-  // 已登录还想去登录页：直接送回首页
-  if (to.meta.public && userStore.token) {
+  // 已通过后端验证的用户不需要再次进入登录页
+  if (authUser && to.name === 'login') {
     return { path: '/dashboard' }
   }
 
   // 角色不够：提示 + 回首页
   const roles = to.meta.roles as string[] | undefined
-  if (roles && !roles.includes(userStore.user?.role ?? '')) {
+  if (authUser && roles && !roles.includes(authUser.role)) {
     ElMessage.warning('没有访问权限')
     return { path: '/dashboard' }
   }
