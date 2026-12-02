@@ -1,5 +1,11 @@
 import request, { type ApiResult } from './request'
 
+export interface AuthUser {
+  userId: number
+  username: string
+  role: 'admin' | 'user'
+}
+
 export interface UserInfo {
   id: number
   username: string
@@ -9,11 +15,15 @@ export interface UserInfo {
 
 export interface LoginResult {
   token: string
-  user: { userId: number; username: string; role: 'admin' | 'user' }
+  user: AuthUser
 }
 
 export function login(username: string, password: string) {
   return request.post<unknown, ApiResult<LoginResult>>('/auth/login', { username, password })
+}
+
+export function fetchAuthSession() {
+  return request.get<unknown, ApiResult<AuthUser>>('/auth/session')
 }
 
 export function fetchUsers() {
