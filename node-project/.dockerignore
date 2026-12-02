@@ -1,0 +1,19 @@
+# 构建上下文里不要发给 Docker 的东西（放 node-project 根目录）
+
+# 依赖：容器内会重新装，宿主机这份可能还是 Windows 平台的二进制，拷进去会报错
+node_modules
+
+# 敏感信息：.env 里有密码和 JWT_SECRET，绝对不能进镜像
+.env
+
+# 版本库和编辑器配置
+.git
+.gitignore
+.vscode
+.idea
+
+# 日志、临时文件
+*.log
+npm-debug.log*
+Dockerfile
+.dockerignore

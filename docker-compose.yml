@@ -1,0 +1,66 @@
+﻿# ============================================================
+# 放到 D:\test\docker-compose.yml（node-project 和 vue-project 的上一级）
+# 启动：cd D:\test && docker compose up -d --build
+# 访问：http://localhost:8080
+# ============================================================
+
+services:
+  # ---------- 数据库 ----------
+  mysql:
+    image: mysql:8.0
+    container_name: mysql8
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ops_db}
+    ports:
+      - "3306:3306"
+    volumes:
+      # name 显式指定卷名，复用你之前 docker run 建的那个卷，数据不用迁移
+      - mysql-data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      # 让 api 等到 MySQL 真正能连接后再启动，否则第一次启动必然 ECONNREFUSED
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ---------- 后端 ----------
+  api:
+    # context 是构建上下文目录，Dockerfile 在这个目录里
+    build: ./node-project
+    container_name: ops-api
+    restart: unless-stopped
+    environment:
+      # 容器之间通过服务名互访，这里的 mysql 就是上面的服务名
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE:-ops_db}
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: "3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    # 不映射到宿主机也行，web 容器通过内网访问。
+    # 调试时想直接从宿主机 curl，可保留下面两行端口映射
+    ports:
+      - "3000:3000"
+
+  # ---------- 前端 ----------
+  web:
+    build: ./vue-project
+    container_name: ops-web
+    restart: unless-stopped
+    ports:
+      # 宿主机 8080 → 容器 80
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mysql-data:
+    name: mysql-data

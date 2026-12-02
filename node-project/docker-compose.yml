@@ -1,0 +1,21 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql8
+    # 自动重启
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      # 密码
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      # 初始默认建库
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ops_db}
+    ports:
+      - '3306:3306'
+    volumes:
+      # 数据存这里，容器删了也不丢
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  # 声明数据卷
+  mysql-data:
