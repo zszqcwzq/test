@@ -29,3 +29,7 @@ pnpm-debug.log*
 *.sw?
 .DS_Store
 Thumbs.db
+
+# Agent scratch (safety net only; still must be cleaned up)
+.tmp-*/
+*.tmp
