@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
@@ -27,13 +26,13 @@ function handleLogout() {
       <el-menu :default-active="activeMenu" router class="menu" background-color="#1f2d3d" text-color="#bfcbd9"
         active-text-color="#409eff">
         <el-menu-item index="/dashboard">
-          <el-icon><DataBoard /></el-icon>
+          <el-icon><i-ep-data-board /></el-icon>
           <span>系统概览</span>
         </el-menu-item>
 
         <!-- 只有管理员能看到这个菜单项；但真正的拦截在路由守卫和后端 -->
         <el-menu-item v-if="userStore.isAdmin" index="/users">
-          <el-icon><Setting /></el-icon>
+          <el-icon><i-ep-setting /></el-icon>
           <span>用户设置</span>
         </el-menu-item>
       </el-menu>

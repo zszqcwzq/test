@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
 import { fetchOverview, Overview } from '@/api/user'
 
 const loading = ref(false)

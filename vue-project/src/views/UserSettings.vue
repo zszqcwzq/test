@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
+import { type FormInstance, type FormRules } from 'element-plus'
 import { createUser, deleteUser, fetchUsers, type UserInfo } from '@/api/user'
 import { useUserStore } from '@/stores/user'
 
