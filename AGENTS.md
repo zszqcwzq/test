@@ -11,8 +11,8 @@
 
 在对应目录执行：
 
-- 前端安装、构建和检查：`cd vue-project`，然后执行 `npm ci`、`npm run build`、`npm run lint`。
-- 后端安装和启动：`cd node-project`，然后执行 `npm ci`、`node app.js`。
+- 前端安装、构建和检查：`cd vue-project`，然后执行 `pnpm install`、`pnpm run build`、`pnpm run lint`。
+- 后端安装和启动：`cd node-project`，然后执行 `pnpm install`、`node app.js`。
 - 后端目前没有有效的自动化测试脚本，未实际执行时不得声称测试通过。
 - 验证 Compose 配置：在仓库根目录执行 `docker compose config --quiet`。
 

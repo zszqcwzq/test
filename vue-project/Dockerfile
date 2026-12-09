@@ -9,14 +9,14 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json pnpm-lock.yaml ./
+RUN npm install -g pnpm@12.28.0 && pnpm install --frozen-lockfile
 
 # 源码放后面，改代码不影响上面的依赖缓存
 COPY . .
 
 # 产物默认输出到 /app/dist
-RUN npm run build
+RUN pnpm run build
 
 # ---------- 阶段二：运行 ----------
 # 第二次 FROM = 多阶段。最终镜像只有这一阶段的内容，

@@ -61,7 +61,7 @@ export default defineConfig(({ mode }) => {
         verbose: false,
       }),
 
-      // 仅在 npm run build:analyze 时生成，避免普通构建增加额外分析开销。
+      // 仅在 pnpm run build:analyze 时生成，避免普通构建增加额外分析开销。
       isAnalyze &&
         visualizer({
           emitFile: true,

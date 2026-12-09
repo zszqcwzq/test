@@ -1,6 +1,6 @@
 # 构建上下文里不要发给 Docker 的东西（放 vue-project 根目录）
 
-# 依赖：容器内重新 npm ci
+# 依赖：容器内重新 pnpm install
 node_modules
 
 # 本地构建产物：容器内会重新 build，拷进去没意义还拖慢构建

@@ -13,7 +13,7 @@ const budgets = {
 }
 
 if (!existsSync(indexPath)) {
-  throw new Error('dist/index.html does not exist. Run npm run build first.')
+  throw new Error('dist/index.html does not exist. Run pnpm run build first.')
 }
 
 const html = readFileSync(indexPath, 'utf8')

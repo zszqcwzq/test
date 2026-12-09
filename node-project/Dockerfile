@@ -12,13 +12,13 @@ FROM node:20-alpine
 WORKDIR /app
 
 # 只拷依赖清单，这是「分层缓存」的关键：
-# 源码天天改，依赖很少变，分开拷可以让 npm ci 这层一直命中缓存
-COPY package.json package-lock.json ./
+# 源码天天改，依赖很少变，分开拷可以让 pnpm install 这层一直命中缓存
+COPY package.json pnpm-lock.yaml ./
 
 # RUN：构建时执行，结果会固化进镜像层
-# npm ci 严格按 lock 文件安装，比 npm install 快且结果可复现
-# --omit=dev 不装 eslint / prettier 这类开发依赖
-RUN npm ci --omit=dev
+# pnpm install --frozen-lockfile 严格按 lock 文件安装，结果可复现
+# --prod 不装 eslint / prettier 这类开发依赖
+RUN npm install -g pnpm@12.28.0 && pnpm install --frozen-lockfile --prod
 
 # 再拷源码。--chown 让文件属于 node 用户，后面切非 root 才有权限读
 COPY --chown=node:node . .

@@ -22,31 +22,31 @@ See [Vite Configuration Reference](https://vite.dev/config/).
 ## Project Setup
 
 ```sh
-npm install
+pnpm install
 ```
 
 ### Compile and Hot-Reload for Development
 
 ```sh
-npm run dev
+pnpm run dev
 ```
 
 ### Compile and Minify for Production
 
 ```sh
-npm run build
+pnpm run build
 ```
 
 构建优化、体积预算和面试知识见
 [BUILD_OPTIMIZATION.md](./BUILD_OPTIMIZATION.md)。
 
 ```sh
-npm run build:check
-npm run build:analyze
+pnpm run build:check
+pnpm run build:analyze
 ```
 
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh
-npm run lint
+pnpm run lint
 ```
