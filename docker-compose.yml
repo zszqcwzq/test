@@ -40,6 +40,8 @@ services:
       DB_USER: root
       DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       DB_NAME: ${MYSQL_DATABASE:-ops_db}
+      # 本地 Compose 的 MySQL 未配置 TLS；显式允许获取 caching_sha2_password 公钥
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
       JWT_SECRET: ${JWT_SECRET}
       PORT: "3000"
     depends_on:
