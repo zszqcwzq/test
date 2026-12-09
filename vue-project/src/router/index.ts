@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
+import { T } from '@/i18n'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -52,7 +53,7 @@ router.beforeEach(async (to) => {
   // 角色不够：提示 + 回首页
   const roles = to.meta.roles as string[] | undefined
   if (authUser && roles && !roles.includes(authUser.role)) {
-    ElMessage.warning('没有访问权限')
+    ElMessage.warning(T('没有访问权限'))
     return { path: '/dashboard' }
   }
 

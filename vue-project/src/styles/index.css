@@ -1,3 +1,5 @@
+@import './themes.css';
+
 * {
   box-sizing: border-box;
 }
@@ -9,8 +11,19 @@ body,
   margin: 0;
 }
 
+html {
+  background: var(--page-bg);
+}
+
 body {
-  font-family: 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-  background: #f5f7fa;
-  color: #303133;
+  font-family:
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background: var(--page-bg);
+  color: var(--text-primary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }

@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { T } from '@/i18n'
 import { clearAuth, getAuthToken } from './authStorage'
 
 /** 后端统一返回结构 */
@@ -28,7 +29,7 @@ request.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const status = error.response?.status
-    const message = error.response?.data?.msg ?? '网络异常，请稍后重试'
+    const message = T(error.response?.data?.msg ?? '网络异常，请稍后重试')
 
     if (status === 401) {
       // 会话失效时清空登录态，并保留当前完整内部路径供登录后返回

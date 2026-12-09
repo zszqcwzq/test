@@ -1,20 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { DataBoard, Setting } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import SettingsCenter from '@/components/SettingsCenter.vue'
+import { T } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const settingsVisible = ref(false)
 
-// 当前高亮菜单 = 当前路径
 const activeMenu = computed(() => route.path)
+const pageTitle = computed(() => T(String(route.meta.title ?? '')))
 
 function handleLogout() {
   userStore.logout()
-  ElMessage.success('已退出登录')
+  ElMessage.success(T('已退出登录'))
   router.replace('/login')
 }
 </script>
@@ -22,40 +25,36 @@ function handleLogout() {
 <template>
   <el-container class="layout">
     <el-aside width="210px" class="aside">
-      <div class="logo">电力运维平台</div>
+      <div class="logo">{{ T('电力运维平台') }}</div>
 
       <!-- router 模式：菜单 index 直接当路径跳转 -->
-      <el-menu
-        :default-active="activeMenu"
-        router
-        class="menu"
-        background-color="#1f2d3d"
-        text-color="#bfcbd9"
-        active-text-color="#409eff"
-      >
+      <el-menu :default-active="activeMenu" router class="menu">
         <el-menu-item index="/dashboard">
           <el-icon><DataBoard /></el-icon>
-          <span>系统概览</span>
+          <span>{{ T('系统概览') }}</span>
         </el-menu-item>
 
         <!-- 只有管理员能看到这个菜单项；但真正的拦截在路由守卫和后端 -->
         <el-menu-item v-if="userStore.isAdmin" index="/users">
           <el-icon><Setting /></el-icon>
-          <span>用户设置</span>
+          <span>{{ T('用户设置') }}</span>
         </el-menu-item>
       </el-menu>
     </el-aside>
 
     <el-container>
       <el-header class="header">
-        <span class="title">{{ route.meta.title }}</span>
+        <span class="title">{{ pageTitle }}</span>
 
         <div class="right">
+          <el-button class="settings-button" :icon="Setting" @click="settingsVisible = true">
+            {{ T('设置中心') }}
+          </el-button>
           <el-tag :type="userStore.isAdmin ? 'danger' : 'info'" effect="dark" size="small">
-            {{ userStore.isAdmin ? '管理员' : '普通用户' }}
+            {{ T(userStore.isAdmin ? '管理员' : '普通用户') }}
           </el-tag>
           <span class="username">{{ userStore.user?.username }}</span>
-          <el-button link type="primary" @click="handleLogout">退出登录</el-button>
+          <el-button link type="primary" @click="handleLogout">{{ T('退出登录') }}</el-button>
         </div>
       </el-header>
 
@@ -64,6 +63,8 @@ function handleLogout() {
       </el-main>
     </el-container>
   </el-container>
+
+  <SettingsCenter v-model="settingsVisible" />
 </template>
 
 <style scoped>
@@ -72,16 +73,17 @@ function handleLogout() {
 }
 
 .aside {
-  background: #1f2d3d;
   display: flex;
   flex-direction: column;
+  background: var(--menu-bg);
+  transition: background-color 0.2s ease;
 }
 
 .logo {
   height: 60px;
   line-height: 60px;
   text-align: center;
-  color: #fff;
+  color: #ffffff;
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -89,17 +91,25 @@ function handleLogout() {
 
 .menu {
   border-right: none;
+  --el-menu-bg-color: var(--menu-bg);
+  --el-menu-text-color: var(--menu-text);
+  --el-menu-hover-bg-color: rgba(255, 255, 255, 0.08);
+  --el-menu-active-color: var(--accent-color);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
-  border-bottom: 1px solid #e4e7ed;
+  background: var(--surface-bg);
+  border-bottom: 1px solid var(--border-color);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .title {
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 600;
 }
@@ -110,13 +120,30 @@ function handleLogout() {
   gap: 12px;
 }
 
+.settings-button {
+  --el-button-bg-color: var(--surface-bg);
+  --el-button-text-color: var(--text-secondary);
+  --el-button-border-color: var(--border-color);
+}
+
 .username {
-  color: #606266;
+  color: var(--text-secondary);
   font-size: 14px;
 }
 
 .main {
-  background: #f5f7fa;
+  background: var(--page-bg);
   padding: 20px;
+  transition: background-color 0.2s ease;
+}
+
+@media (max-width: 860px) {
+  .aside {
+    width: 170px !important;
+  }
+
+  .right {
+    gap: 8px;
+  }
 }
 </style>

@@ -1,0 +1,79 @@
+:root {
+  --light-color1: #ffffff;
+  --light-color2: #f5f7fa;
+  --light-color3: #1f2d3d;
+  --dark-color1: #182233;
+  --dark-color2: #0f1724;
+  --dark-color3: #0b1220;
+}
+
+:root,
+[theme='light'] {
+  color-scheme: light;
+  --color1: var(--light-color1);
+  --color2: var(--light-color2);
+  --color3: var(--light-color3);
+  --page-bg: var(--color2);
+  --surface-bg: var(--color1);
+  --surface-elevated: var(--color1);
+  --menu-bg: var(--color3);
+  --menu-text: #bfcbd9;
+  --menu-text-hover: #ffffff;
+  --text-primary: #303133;
+  --text-secondary: #606266;
+  --text-muted: #909399;
+  --border-color: #e4e7ed;
+  --accent-color: #409eff;
+  --accent-soft: #ecf5ff;
+  --input-bg: #ffffff;
+  --hover-bg: #f5f7fa;
+
+  --el-bg-color: var(--surface-bg);
+  --el-bg-color-page: var(--page-bg);
+  --el-bg-color-overlay: var(--surface-elevated);
+  --el-fill-color-blank: var(--input-bg);
+  --el-fill-color-light: var(--hover-bg);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-secondary);
+  --el-text-color-secondary: var(--text-muted);
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-color);
+  --el-border-color-lighter: var(--border-color);
+  --el-color-primary: var(--accent-color);
+  --el-mask-color: rgba(0, 0, 0, 0.45);
+}
+
+[theme='dark'] {
+  color-scheme: dark;
+  --color1: var(--dark-color1);
+  --color2: var(--dark-color2);
+  --color3: var(--dark-color3);
+  --page-bg: var(--color2);
+  --surface-bg: var(--color1);
+  --surface-elevated: #202c40;
+  --menu-bg: var(--color3);
+  --menu-text: #aeb8c5;
+  --menu-text-hover: #ffffff;
+  --text-primary: #e5e7eb;
+  --text-secondary: #b7c0cc;
+  --text-muted: #8b98aa;
+  --border-color: #344157;
+  --accent-color: #66b1ff;
+  --accent-soft: rgba(64, 158, 255, 0.16);
+  --input-bg: #111a28;
+  --hover-bg: #202c40;
+
+  --el-bg-color: var(--surface-bg);
+  --el-bg-color-page: var(--page-bg);
+  --el-bg-color-overlay: var(--surface-elevated);
+  --el-fill-color-blank: var(--input-bg);
+  --el-fill-color-light: var(--hover-bg);
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-secondary);
+  --el-text-color-secondary: var(--text-muted);
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-color);
+  --el-border-color-lighter: var(--border-color);
+  --el-color-primary: var(--accent-color);
+  --el-mask-color: rgba(0, 0, 0, 0.7);
+}

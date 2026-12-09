@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { createUser, deleteUser, fetchUsers, type UserInfo } from '@/api/user'
+import { T } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
@@ -19,14 +20,14 @@ const form = reactive({
   role: 'user' as 'admin' | 'user',
 })
 
-const rules: FormRules = {
-  username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
+const rules = computed<FormRules>(() => ({
+  username: [{ required: true, message: T('请输入用户名'), trigger: 'blur' }],
   password: [
-    { required: true, message: '请输入密码', trigger: 'blur' },
-    { min: 6, message: '密码至少 6 位', trigger: 'blur' },
+    { required: true, message: T('请输入密码'), trigger: 'blur' },
+    { min: 6, message: T('密码至少 6 位'), trigger: 'blur' },
   ],
-  role: [{ required: true, message: '请选择角色', trigger: 'change' }],
-}
+  role: [{ required: true, message: T('请选择角色'), trigger: 'change' }],
+}))
 
 async function loadList() {
   loading.value = true
@@ -54,7 +55,7 @@ async function handleCreate() {
   submitting.value = true
   try {
     await createUser({ ...form })
-    ElMessage.success('新增成功')
+    ElMessage.success(T('新增成功'))
     dialogVisible.value = false
     await loadList()
   } catch {
@@ -66,23 +67,27 @@ async function handleCreate() {
 
 async function handleDelete(row: UserInfo) {
   if (row.id === userStore.user?.userId) {
-    ElMessage.warning('不能删除当前登录账号')
+    ElMessage.warning(T('不能删除当前登录账号'))
     return
   }
 
   try {
-    await ElMessageBox.confirm(`确定删除用户「${row.username}」吗？`, '提示', {
-      type: 'warning',
-      confirmButtonText: '删除',
-      cancelButtonText: '取消',
-    })
+    await ElMessageBox.confirm(
+      T('确定删除用户「{username}」吗？', { username: row.username }),
+      T('提示'),
+      {
+        type: 'warning',
+        confirmButtonText: T('删除'),
+        cancelButtonText: T('取消'),
+      },
+    )
   } catch {
     return // 点了取消
   }
 
   try {
     await deleteUser(row.id)
-    ElMessage.success('已删除')
+    ElMessage.success(T('已删除'))
     await loadList()
   } catch {
     // 同上
@@ -96,50 +101,59 @@ onMounted(loadList)
   <el-card shadow="never" v-loading="loading">
     <template #header>
       <div class="head">
-        <span class="card-title">用户管理</span>
-        <el-button type="primary" size="small" @click="openDialog">新增用户</el-button>
+        <span class="card-title">{{ T('用户管理') }}</span>
+        <el-button type="primary" size="small" @click="openDialog">{{ T('新增用户') }}</el-button>
       </div>
     </template>
 
     <el-table :data="list" size="small" stripe>
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="username" label="用户名" min-width="160" />
-      <el-table-column label="角色" width="120">
+      <el-table-column prop="username" :label="T('用户名')" min-width="160" />
+      <el-table-column :label="T('角色')" width="120">
         <template #default="{ row }">
           <el-tag :type="row.role === 'admin' ? 'danger' : 'info'" size="small">
-            {{ row.role === 'admin' ? '管理员' : '普通用户' }}
+            {{ T(row.role === 'admin' ? '管理员' : '普通用户') }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="created_at" label="创建时间" min-width="180" />
-      <el-table-column label="操作" width="100" fixed="right">
+      <el-table-column prop="created_at" :label="T('创建时间')" min-width="180" />
+      <el-table-column :label="T('操作')" width="100" fixed="right">
         <template #default="{ row }">
-          <el-button link type="danger" size="small" @click="handleDelete(row)">删除</el-button>
+          <el-button link type="danger" size="small" @click="handleDelete(row)">
+            {{ T('删除') }}
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="dialogVisible" title="新增用户" width="420px">
+    <el-dialog v-model="dialogVisible" :title="T('新增用户')" width="420px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入用户名" />
+        <el-form-item :label="T('用户名')" prop="username">
+          <el-input v-model="form.username" :placeholder="T('请输入用户名')" />
         </el-form-item>
 
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="至少 6 位" show-password />
+        <el-form-item :label="T('密码')" prop="password">
+          <el-input
+            v-model="form.password"
+            type="password"
+            :placeholder="T('至少 6 位')"
+            show-password
+          />
         </el-form-item>
 
-        <el-form-item label="角色" prop="role">
+        <el-form-item :label="T('角色')" prop="role">
           <el-radio-group v-model="form.role">
-            <el-radio value="user">普通用户</el-radio>
-            <el-radio value="admin">管理员</el-radio>
+            <el-radio value="user">{{ T('普通用户') }}</el-radio>
+            <el-radio value="admin">{{ T('管理员') }}</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
 
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitting" @click="handleCreate">确定</el-button>
+        <el-button @click="dialogVisible = false">{{ T('取消') }}</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleCreate">
+          {{ T('确定') }}
+        </el-button>
       </template>
     </el-dialog>
   </el-card>
@@ -153,6 +167,7 @@ onMounted(loadList)
 }
 
 .card-title {
+  color: var(--text-primary);
   font-size: 14px;
   font-weight: 600;
 }
