@@ -127,7 +127,13 @@ onMounted(loadList)
     </el-table>
 
     <el-dialog v-model="dialogVisible" :title="T('新增用户')" width="420px">
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
+      <el-form
+        ref="formRef"
+        :model="form"
+        :rules="rules"
+        :validate-on-rule-change="false"
+        label-width="80px"
+      >
         <el-form-item :label="T('用户名')" prop="username">
           <el-input v-model="form.username" :placeholder="T('请输入用户名')" />
         </el-form-item>
