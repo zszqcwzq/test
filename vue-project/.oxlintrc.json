@@ -4,10 +4,6 @@
   "env": {
     "browser": true
   },
-  "globals": {
-    "ElMessage": "readonly",
-    "ElMessageBox": "readonly"
-  },
   "categories": {
     "correctness": "error"
   }

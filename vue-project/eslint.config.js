@@ -4,10 +4,6 @@ import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import pluginOxlint from 'eslint-plugin-oxlint'
 import skipFormatting from 'eslint-config-prettier/flat'
-import { createRequire } from 'node:module'
-
-const require = createRequire(import.meta.url)
-const autoImportGlobals = require('./.eslintrc-auto-import.json').globals
 
 export default defineConfig([
   {
@@ -21,7 +17,6 @@ export default defineConfig([
     languageOptions: {
       globals: {
         ...globals.browser,
-        ...autoImportGlobals
       },
     },
   },
