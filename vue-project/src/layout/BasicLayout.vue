@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { DataBoard, Setting } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 
@@ -24,8 +25,14 @@ function handleLogout() {
       <div class="logo">电力运维平台</div>
 
       <!-- router 模式：菜单 index 直接当路径跳转 -->
-      <el-menu :default-active="activeMenu" router class="menu" background-color="#1f2d3d" text-color="#bfcbd9"
-        active-text-color="#409eff">
+      <el-menu
+        :default-active="activeMenu"
+        router
+        class="menu"
+        background-color="#1f2d3d"
+        text-color="#bfcbd9"
+        active-text-color="#409eff"
+      >
         <el-menu-item index="/dashboard">
           <el-icon><DataBoard /></el-icon>
           <span>系统概览</span>

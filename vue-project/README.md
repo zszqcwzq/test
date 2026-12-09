@@ -37,6 +37,14 @@ npm run dev
 npm run build
 ```
 
+构建优化、体积预算和面试知识见
+[BUILD_OPTIMIZATION.md](./BUILD_OPTIMIZATION.md)。
+
+```sh
+npm run build:check
+npm run build:analyze
+```
+
 ### Lint with [ESLint](https://eslint.org/)
 
 ```sh

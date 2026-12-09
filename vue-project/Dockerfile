@@ -5,7 +5,7 @@
 
 # ---------- 阶段一：构建 ----------
 # AS builder：给这个阶段起名，后面 --from=builder 要用
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
