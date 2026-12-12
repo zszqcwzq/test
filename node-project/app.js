@@ -4,7 +4,9 @@ const cors = require('cors')
 
 const app = express()
 const auth = require('./middlewares/auth')
-const requireRole = require('./middlewares/requireRole')
+const requirePermission = require('./middlewares/requirePermission')
+const { PAGE_PERMISSIONS } = require('./services/permissions')
+const { rolesRouter, permissionRouter } = require('./routes/roles')
 
 const port = process.env.PORT || 3000
 
@@ -20,10 +22,11 @@ app.use(require('./middlewares/logger'))
 // 路由
 app.use('/auth', require('./routes/login'))
 app.use('/device', auth, require('./routes/devices'))
-app.use('/stats', auth, require('./routes/stats'))
+app.use('/stats', auth, requirePermission(PAGE_PERMISSIONS.dashboard), require('./routes/stats'))
 
-// 用户管理：先登录，再校验角色
-app.use('/user', auth, requireRole('admin'), require('./routes/users'))
+app.use('/user', auth, requirePermission(PAGE_PERMISSIONS.users), require('./routes/users'))
+app.use('/role', auth, rolesRouter)
+app.use('/permission', auth, permissionRouter)
 
 // 404
 app.use((req, res) => {

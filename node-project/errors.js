@@ -31,10 +31,18 @@ class NotFoundError extends AppError {
   }
 }
 
+class ConflictError extends AppError {
+  constructor(message = '资源冲突', details = null) {
+    super(message, 409, 'CONFLICT')
+    this.details = details
+  }
+}
+
 module.exports = {
   AppError,
   BadRequestError,
   UnauthorizedError,
   ForbiddenError,
   NotFoundError,
+  ConflictError,
 }

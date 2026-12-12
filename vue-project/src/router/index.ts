@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/user'
 import { T } from '@/i18n'
+import { PAGE_PERMISSIONS } from '@/config/permissions'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -21,14 +22,25 @@ const router = createRouter({
           path: 'dashboard',
           name: 'dashboard',
           component: () => import('@/views/DashboardView.vue'),
-          meta: { title: '系统概览' },
+          meta: { title: '系统概览', permission: PAGE_PERMISSIONS.dashboard },
         },
         {
           path: 'users',
           name: 'users',
           component: () => import('@/views/UserSettings.vue'),
-          // 路由级权限：只有 admin 进得来
-          meta: { title: '用户设置', roles: ['admin'] },
+          meta: { title: '用户设置', permission: PAGE_PERMISSIONS.users },
+        },
+        {
+          path: 'roles',
+          name: 'roles',
+          component: () => import('@/views/RoleSettings.vue'),
+          meta: { title: '角色设置', permission: PAGE_PERMISSIONS.roles },
+        },
+        {
+          path: 'no-access',
+          name: 'no-access',
+          component: () => import('@/views/NoAccessView.vue'),
+          meta: { title: '没有访问权限' },
         },
       ],
     },
@@ -47,14 +59,16 @@ router.beforeEach(async (to) => {
 
   // 已通过后端验证的用户不需要再次进入登录页
   if (authUser && to.name === 'login') {
-    return { path: '/dashboard' }
+    return { path: userStore.firstAccessiblePath() }
   }
 
-  // 角色不够：提示 + 回首页
-  const roles = to.meta.roles as string[] | undefined
-  if (authUser && roles && !roles.includes(authUser.role)) {
+  // 页面权限不足：提示并跳到该用户第一个可访问页面。
+  const permission = to.meta.permission as string | undefined
+  if (authUser && permission && !userStore.hasPermission(permission)) {
     ElMessage.warning(T('没有访问权限'))
-    return { path: '/dashboard' }
+    const fallback = userStore.firstAccessiblePath()
+    if (to.path === fallback) return true
+    return { path: fallback }
   }
 
   return true

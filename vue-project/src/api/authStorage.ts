@@ -20,7 +20,11 @@ function isAuthUser(value: unknown): value is AuthUser {
   return (
     typeof user.userId === 'number' &&
     typeof user.username === 'string' &&
-    (user.role === 'admin' || user.role === 'user')
+    typeof user.role === 'string' &&
+    user.role.length > 0 &&
+    (user.permissions === undefined ||
+      (Array.isArray(user.permissions) &&
+        user.permissions.every((permission) => typeof permission === 'string')))
   )
 }
 

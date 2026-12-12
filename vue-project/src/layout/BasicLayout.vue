@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { DataBoard, Setting } from '@element-plus/icons-vue'
+import { DataBoard, Setting, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import SettingsCenter from '@/components/SettingsCenter.vue'
 import { T } from '@/i18n'
 import { useUserStore } from '@/stores/user'
+import { PAGE_PERMISSIONS } from '@/config/permissions'
+import { roleLabel } from '@/api/user'
 
 const route = useRoute()
 const router = useRouter()
@@ -14,6 +16,30 @@ const settingsVisible = ref(false)
 
 const activeMenu = computed(() => route.path)
 const pageTitle = computed(() => T(String(route.meta.title ?? '')))
+const menuItems = computed(() =>
+  [
+    {
+      path: '/dashboard',
+      label: '系统概览',
+      permission: PAGE_PERMISSIONS.dashboard,
+      icon: DataBoard,
+    },
+    {
+      path: '/users',
+      label: '用户设置',
+      permission: PAGE_PERMISSIONS.users,
+      icon: Setting,
+    },
+    {
+      path: '/roles',
+      label: '角色设置',
+      permission: PAGE_PERMISSIONS.roles,
+      icon: User,
+    },
+  ].filter((item) => userStore.hasPermission(item.permission)),
+)
+
+const currentRoleLabel = computed(() => roleLabel(userStore.user?.role ?? ''))
 
 function handleLogout() {
   userStore.logout()
@@ -29,15 +55,9 @@ function handleLogout() {
 
       <!-- router 模式：菜单 index 直接当路径跳转 -->
       <el-menu :default-active="activeMenu" router class="menu">
-        <el-menu-item index="/dashboard">
-          <el-icon><DataBoard /></el-icon>
-          <span>{{ T('系统概览') }}</span>
-        </el-menu-item>
-
-        <!-- 只有管理员能看到这个菜单项；但真正的拦截在路由守卫和后端 -->
-        <el-menu-item v-if="userStore.isAdmin" index="/users">
-          <el-icon><Setting /></el-icon>
-          <span>{{ T('用户设置') }}</span>
+        <el-menu-item v-for="item in menuItems" :key="item.path" :index="item.path">
+          <el-icon><component :is="item.icon" /></el-icon>
+          <span>{{ T(item.label) }}</span>
         </el-menu-item>
       </el-menu>
     </el-aside>
@@ -51,7 +71,7 @@ function handleLogout() {
             {{ T('设置中心') }}
           </el-button>
           <el-tag :type="userStore.isAdmin ? 'danger' : 'info'" effect="dark" size="small">
-            {{ T(userStore.isAdmin ? '管理员' : '普通用户') }}
+            {{ T(currentRoleLabel) }}
           </el-tag>
           <span class="username">{{ userStore.user?.username }}</span>
           <el-button link type="primary" @click="handleLogout">{{ T('退出登录') }}</el-button>

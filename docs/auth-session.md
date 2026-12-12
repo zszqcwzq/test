@@ -18,7 +18,8 @@
   "data": {
     "userId": 1,
     "username": "admin",
-    "role": "admin"
+    "role": "admin",
+    "permissions": ["page.dashboard", "page.users", "page.roles"]
   }
 }
 ```
@@ -50,7 +51,8 @@
 interface AuthUser {
   userId: number
   username: string
-  role: 'admin' | 'user'
+  role: string
+  permissions?: string[]
 }
 
 interface ApiResult<T> {
@@ -66,7 +68,8 @@ interface ApiResult<T> {
 - API 请求模块只负责请求和类型，不直接管理浏览器存储。
 - 会话状态区分未知、已认证和匿名状态。
 - 并发会话校验必须复用同一个验证请求，不能重复调用会话接口。
-- 路由守卫必须先完成会话验证，再执行角色和页面跳转判断。
+- 路由守卫必须先完成会话验证，再执行页面权限和页面跳转判断。
+- 后端是页面权限的授权事实源；前端 `permissions` 只用于过滤菜单与路由。
 - 后端进程级会话版本集中在 `node-project/sessionEpoch.js`。
 - 登录签发和鉴权中间件必须使用同一个当前进程会话版本。
 - 会话版本只存在内存中，不写入数据库、文件或日志。
@@ -79,8 +82,9 @@ interface ApiResult<T> {
 4. 会话接口在并发导航时只执行一次有效验证。
 5. 关闭浏览器会话并重新打开历史地址后应重新登录。
 6. 后端重启后刷新页面或访问受保护接口，应收到 401 并返回登录页。
-7. 管理员菜单和 `/users` 角色拦截保持正常。
-8. 普通用户访问 `/users` 时仍被拦截并返回概览页。
+7. 管理员菜单和 `/users` 页面权限拦截保持正常。
+8. 普通用户无 `page.users` 时访问 `/users` 会被拦截并返回首个可访问页面。
+9. 用户没有任何页面权限时进入 `/no-access`，且不会发生重定向死循环。
 
 ## 约束与假设
 
