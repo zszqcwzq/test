@@ -36,6 +36,15 @@ const rolesError = ref('')
 const roleError = ref('')
 const treeError = ref('')
 
+function roleText(key: string, named?: Record<string, unknown>) {
+  const template = T(key)
+  if (!named) return template
+
+  return template.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
+    return Object.prototype.hasOwnProperty.call(named, name) ? String(named[name]) : placeholder
+  })
+}
+
 const elTreeData = computed(() =>
   toElTreeNodes(permissionTree.value, grantableCodes.value, (value) => T(value)),
 )
@@ -139,7 +148,7 @@ function isConflictError(
 async function confirmConflictReload(conflict: ConflictDetails) {
   try {
     await ElMessageBox.confirm(
-      T('权限已被其他管理员修改，当前版本为 {version}。', {
+      roleText('权限已被其他管理员修改，当前版本为 {version}。', {
         version: conflict.currentVersion,
       }),
       T('保存冲突'),
@@ -232,12 +241,12 @@ onMounted(async () => {
             >
               <span class="role-name">{{ T(role.name) }}</span>
               <span class="role-meta">
-                {{ T('用户数：{count}', { count: role.userCount }) }}
+                {{ roleText('用户数：{count}', { count: role.userCount }) }}
                 ·
-                {{ T('版本：{version}', { version: role.version }) }}
+                {{ roleText('版本：{version}', { version: role.version }) }}
               </span>
               <span class="role-meta">
-                {{ T('页面权限：{count}', { count: role.permissionCount }) }}
+                {{ roleText('页面权限：{count}', { count: role.permissionCount }) }}
               </span>
             </button>
           </div>
@@ -262,8 +271,8 @@ onMounted(async () => {
                 <div class="card-title">{{ T('页面权限') }}</div>
                 <div v-if="selectedRole" class="role-summary">
                   {{ T(selectedRole.name) }} ·
-                  {{ T('用户数：{count}', { count: selectedRole.userCount }) }} ·
-                  {{ T('版本：{version}', { version: selectedRole.version }) }}
+                  {{ roleText('用户数：{count}', { count: selectedRole.userCount }) }} ·
+                  {{ roleText('版本：{version}', { version: selectedRole.version }) }}
                 </div>
               </div>
               <el-button type="primary" :disabled="!canSave" :loading="saving" @click="handleSave">
