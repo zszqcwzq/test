@@ -56,15 +56,23 @@ export function setLocale(locale: AppLocale) {
   }
 }
 
+function interpolateFallback(key: string, named?: Record<string, unknown>) {
+  if (!named) return key
+
+  return key.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
+    return Object.prototype.hasOwnProperty.call(named, name) ? String(named[name]) : placeholder
+  })
+}
+
 /**
  * Translate a Chinese source key. Missing dictionaries and entries deliberately
- * fall back to the key so new UI text is always readable.
+ * fall back to the interpolated key so new parameterized UI text stays readable.
  */
 export function T(key: string, named?: Record<string, unknown>): string {
   const locale = i18n.global.locale.value
 
   if (!i18n.global.te(key, locale)) {
-    return key
+    return interpolateFallback(key, named)
   }
 
   return named ? i18n.global.t(key, named, { locale }) : i18n.global.t(key, {}, { locale })
