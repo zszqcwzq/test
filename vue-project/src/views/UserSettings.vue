@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { createUser, deleteUser, fetchUsers, type UserInfo } from '@/api/user'
+import { createUser, deleteUser, fetchUsers, roleLabel, type UserInfo } from '@/api/user'
 import { T } from '@/i18n'
 import { useUserStore } from '@/stores/user'
 
@@ -112,7 +112,7 @@ onMounted(loadList)
       <el-table-column :label="T('角色')" width="120">
         <template #default="{ row }">
           <el-tag :type="row.role === 'admin' ? 'danger' : 'info'" size="small">
-            {{ T(row.role === 'admin' ? '管理员' : '普通用户') }}
+              {{ T(roleLabel(row.role)) }}
           </el-tag>
         </template>
       </el-table-column>

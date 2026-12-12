@@ -4,6 +4,7 @@ const { BadRequestError, UnauthorizedError } = require('../errors')
 const pool = require('../db')
 const auth = require('../middlewares/auth')
 const sessionEpoch = require('../sessionEpoch')
+const { getEffectivePermissions } = require('../services/permissions')
 
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
@@ -40,18 +41,29 @@ router.post('/login', async (req, res) => {
   const ok = await bcrypt.compare(password, user.password_hash)
   if (!ok) throw new UnauthorizedError('用户名或密码错误')
 
-  const userInfo = { userId: user.id, username: user.username, role: user.role }
+  const permissions = [...(await getEffectivePermissions(user.role))]
+  const userInfo = {
+    userId: user.id,
+    username: user.username,
+    role: user.role,
+    permissions,
+  }
 
-  const token = jwt.sign({ ...userInfo, sessionEpoch }, process.env.JWT_SECRET, {
-    expiresIn: '2h',
-  })
+  const token = jwt.sign(
+    { userId: user.id, username: user.username, role: user.role, sessionEpoch },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: '2h',
+    },
+  )
   res.status(200).json({ code: 0, msg: 'success', data: { token, user: userInfo } })
 })
 
 // 当前会话用户身份
-router.get('/session', auth, (req, res) => {
+router.get('/session', auth, async (req, res) => {
   const { userId, username, role } = req.user
-  res.status(200).json({ code: 0, msg: 'success', data: { userId, username, role } })
+  const permissions = [...(await getEffectivePermissions(role))]
+  res.status(200).json({ code: 0, msg: 'success', data: { userId, username, role, permissions } })
 })
 
 module.exports = router

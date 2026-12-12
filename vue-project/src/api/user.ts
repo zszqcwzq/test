@@ -3,13 +3,14 @@ import request, { type ApiResult } from './request'
 export interface AuthUser {
   userId: number
   username: string
-  role: 'admin' | 'user'
+  role: string
+  permissions?: string[]
 }
 
 export interface UserInfo {
   id: number
   username: string
-  role: 'admin' | 'user'
+  role: string
   created_at?: string
 }
 
@@ -46,4 +47,10 @@ export interface Overview {
 
 export function fetchOverview() {
   return request.get<unknown, ApiResult<Overview>>('/stats/overview')
+}
+
+export function roleLabel(role: string): string {
+  if (role === 'admin') return '管理员'
+  if (role === 'user') return '普通用户'
+  return role
 }

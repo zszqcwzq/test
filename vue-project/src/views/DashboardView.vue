@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
-import { fetchOverview, Overview } from '@/api/user'
+import { fetchOverview, roleLabel, Overview } from '@/api/user'
 import { T } from '@/i18n'
 
 const loading = ref(false)
@@ -50,7 +50,7 @@ onMounted(loadData)
         <el-table-column :label="T('角色')" width="120">
           <template #default="{ row }">
             <el-tag :type="row.role === 'admin' ? 'danger' : 'info'" size="small">
-              {{ T(row.role === 'admin' ? '管理员' : '普通用户') }}
+              {{ T(roleLabel(row.role)) }}
             </el-tag>
           </template>
         </el-table-column>

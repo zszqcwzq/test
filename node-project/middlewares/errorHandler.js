@@ -4,7 +4,9 @@ module.exports = (err, req, res, next) => {
   console.error('[error]', err.name, '|', err.message)
 
   if (err instanceof AppError) {
-    return res.status(err.statusCode).json({ code: err.statusCode, msg: err.message, data: null })
+    return res
+      .status(err.statusCode)
+      .json({ code: err.statusCode, msg: err.message, data: err.details ?? null })
   }
 
   const map = {

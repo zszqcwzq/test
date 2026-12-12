@@ -17,6 +17,7 @@ export default {
   登录: 'Sign in',
   管理员: 'Administrator',
   普通用户: 'Standard user',
+  角色设置: 'Role settings',
   用户名: 'Username',
   密码: 'Password',
   角色: 'Role',
@@ -29,6 +30,16 @@ export default {
   '网络异常，请稍后重试': 'Network error. Please try again later.',
   没有访问权限: 'You do not have permission to access this page.',
   已退出登录: 'Signed out successfully.',
+  没有权限: 'You do not have permission.',
+  当前账号没有任何可访问页面: 'This account has no accessible pages.',
+  超级管理员权限不可编辑: 'Super administrator permissions cannot be edited.',
+  角色不存在: 'Role not found.',
+  请求参数错误: 'Invalid request parameters.',
+  权限节点不合法: 'Invalid permission node.',
+  不能授予超出自身权限的权限: 'You cannot grant permissions beyond your own.',
+  '权限已被其他管理员修改，请刷新后重试':
+    'The permissions were changed by another administrator. Reload and try again.',
+  权限树数据异常: 'Permission tree data is invalid.',
 
   // Login
   电力设备监控平台: 'Power Equipment Monitoring Platform',
@@ -56,4 +67,28 @@ export default {
   已删除: 'User deleted',
   新增用户: 'Add user',
   '至少 6 位': 'At least 6 characters',
+
+  // Role settings
+  角色列表: 'Roles',
+  页面权限: 'Page permissions',
+  保存: 'Save',
+  重试: 'Retry',
+  暂无角色: 'No roles',
+  'admin 为超级管理员，拥有全部页面权限，不在此处配置':
+    'admin is the super administrator with all page permissions and is not configured here.',
+  '用户数：{count}': 'Users: {count}',
+  '版本：{version}': 'Version: {version}',
+  '页面权限：{count}': 'Page permissions: {count}',
+  请选择要配置的角色: 'Select a role to configure',
+  '权限树加载失败，请稍后重试': 'Failed to load the permission tree. Please try again later.',
+  '角色权限加载失败，请稍后重试':
+    'Failed to load role permissions. Please try again later.',
+  '角色列表加载失败，请稍后重试': 'Failed to load roles. Please try again later.',
+  '权限已被其他管理员修改，当前版本为 {version}。':
+    'The permissions were changed by another administrator. Current version: {version}.',
+  保存冲突: 'Save conflict',
+  重新加载: 'Reload',
+  '重新加载将丢弃当前未保存的修改，是否继续？':
+    'Reloading will discard the current unsaved changes. Continue?',
+  角色权限已保存: 'Role permissions saved.',
 }
