@@ -290,7 +290,7 @@ function createAgentRuntime(options = {}) {
 
   function createRun({ userId, scenario, message } = {}) {
     const normalizedScenario = scenario === undefined ? 'knowledge_qa' : scenario
-    if (typeof normalizedScenario !== 'string' || !SCENARIOS[normalizedScenario]) {
+    if (typeof normalizedScenario !== 'string' || !Object.hasOwn(SCENARIOS, normalizedScenario)) {
       throw new BadRequestError('不支持的演示场景')
     }
 

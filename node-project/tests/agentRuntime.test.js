@@ -536,10 +536,22 @@ test('参数校验、默认消息、trim 与活动运行冲突', () => {
   const { runtime } = createHarness()
   const userId = 61
 
-  assert.throws(
-    () => runtime.createRun({ userId, scenario: 'bad' }),
-    (error) => error.statusCode === 400 && error.message === '不支持的演示场景'
-  )
+  for (const invalidScenario of [
+    null,
+    42,
+    {},
+    'bad',
+    'toString',
+    'constructor',
+    '__proto__',
+    'hasOwnProperty',
+    'valueOf',
+  ]) {
+    assert.throws(
+      () => runtime.createRun({ userId, scenario: invalidScenario }),
+      (error) => error.statusCode === 400 && error.message === '不支持的演示场景'
+    )
+  }
   for (const invalidMessage of [null, '', '   ', 42, {}, 'x'.repeat(501)]) {
     assert.throws(
       () => runtime.createRun({ userId, scenario: 'knowledge_qa', message: invalidMessage }),
