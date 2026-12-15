@@ -630,6 +630,14 @@ function createAgentRuntime(options = {}) {
     return null
   }
 
+  function closeStreamingAssistantMessages(run) {
+    for (const message of run.messages) {
+      if (message.role === 'assistant' && message.status === 'streaming') {
+        message.status = 'done'
+      }
+    }
+  }
+
   function detachStream(run) {
     if (!ACTIVE_STATES.has(run.state)) {
       run._writer = null
@@ -640,6 +648,7 @@ function createAgentRuntime(options = {}) {
     run._pendingEvents = []
     clearScheduling(run)
     markActiveStepCancelled(run)
+    closeStreamingAssistantMessages(run)
     run.state = RUN_STATES.CANCELLED
     run.activeStepId = null
     run._writer = null
@@ -677,6 +686,7 @@ function createAgentRuntime(options = {}) {
 
     clearScheduling(run)
     const cancelledStep = markActiveStepCancelled(run)
+    closeStreamingAssistantMessages(run)
     run.state = RUN_STATES.CANCELLED
     run.activeStepId = null
     removeActiveRun(run)
@@ -690,11 +700,11 @@ function createAgentRuntime(options = {}) {
   }
 
   function confirmRun(run, decision) {
-    if (!['approve', 'reject'].includes(decision)) {
-      throw new BadRequestError('请求参数错误')
-    }
     if (run.state !== RUN_STATES.WAITING_CONFIRMATION) {
       throw new ConflictError('当前状态不允许确认', { state: run.state })
+    }
+    if (!['approve', 'reject'].includes(decision)) {
+      throw new BadRequestError('请求参数错误')
     }
 
     const step = run.steps.find(

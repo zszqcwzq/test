@@ -1,7 +1,6 @@
 const express = require('express')
 const router = express.Router()
 const { createAgentRuntime, DEFAULT_DELAYS } = require('../services/agentRuntime')
-const { BadRequestError } = require('../errors')
 
 const runtime = createAgentRuntime()
 
@@ -76,11 +75,7 @@ function handleControl(action) {
     const run = runtime.getRun(req.params.runId, req.user.userId)
     let payload
     if (action === 'confirm') {
-      const decision = req.body?.decision
-      if (decision !== 'approve' && decision !== 'reject') {
-        throw new BadRequestError('请求参数错误')
-      }
-      payload = { decision }
+      payload = { decision: req.body?.decision }
     }
 
     const controlledRun = runtime.control(run.runId, req.user.userId, action, payload)

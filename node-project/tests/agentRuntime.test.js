@@ -444,6 +444,94 @@ test('cancel：终态保留、幂等取消、completed 拒绝控制、新建与�
   assert.equal(runtime.getRun(runId, userId).state, 'cancelled')
 })
 
+test('cancel/detach：流式回答中的助手消息收口为 done', () => {
+  const { scheduler, runtime } = createHarness()
+  const userId = 55
+  const first = runtime.createRun({ userId, scenario: 'knowledge_qa' })
+  const events = attachInitialStream(runtime, first)
+  const runId = first.run.runId
+
+  advanceUntil(scheduler, runtime, runId, userId, (run) =>
+    run.messages.some((message) => message.role === 'assistant' && message.status === 'streaming')
+  )
+  const streamingMessage = runtime
+    .getRun(runId, userId)
+    .messages.find((message) => message.role === 'assistant')
+  assert.equal(streamingMessage.status, 'streaming')
+  assert.ok(streamingMessage.content.length > 0)
+
+  runtime.control(runId, userId, 'cancel')
+  const cancelled = runtime.snapshot(runtime.getRun(runId, userId))
+  const cancelledMessage = cancelled.messages.find((message) => message.role === 'assistant')
+  assert.equal(cancelled.state, 'cancelled')
+  assert.equal(cancelledMessage.status, 'done')
+  assert.equal(cancelledMessage.content, streamingMessage.content)
+  assert.equal(cancelled.steps.at(-1).status, 'cancelled')
+  assert.equal(events.at(-1).type, 'run_cancelled')
+
+  const second = runtime.createRun({ userId, scenario: 'knowledge_qa' })
+  const secondEvents = attachInitialStream(runtime, second)
+  advanceUntil(scheduler, runtime, second.run.runId, userId, (run) =>
+    run.messages.some((message) => message.role === 'assistant' && message.status === 'streaming')
+  )
+  const eventCountBeforeDetach = secondEvents.length
+  runtime.detachStream(second.run)
+  const detached = runtime.snapshot(runtime.getRun(second.run.runId, userId))
+  const detachedMessage = detached.messages.find((message) => message.role === 'assistant')
+  assert.equal(detached.state, 'cancelled')
+  assert.equal(detachedMessage.status, 'done')
+  assert.ok(detachedMessage.content.length > 0)
+  assert.equal(detached.steps.at(-1).status, 'cancelled')
+  assert.equal(secondEvents.length, eventCountBeforeDetach)
+})
+
+test('confirm：先校验运行状态，再校验 decision 参数', () => {
+  const { scheduler, runtime } = createHarness()
+  const userId = 81
+
+  const waiting = runtime.createRun({ userId, scenario: 'inspection_task' })
+  attachInitialStream(runtime, waiting)
+  advanceUntil(
+    scheduler,
+    runtime,
+    waiting.run.runId,
+    userId,
+    (run) => run.state === 'waiting_confirmation'
+  )
+
+  for (const payload of [{ decision: 'maybe' }, {}, undefined]) {
+    assert.throws(
+      () => runtime.control(waiting.run.runId, userId, 'confirm', payload),
+      (error) => error.statusCode === 400 && error.message === '请求参数错误'
+    )
+  }
+  assert.equal(runtime.getRun(waiting.run.runId, userId).state, 'waiting_confirmation')
+
+  runtime.control(waiting.run.runId, userId, 'cancel')
+  for (const payload of [{ decision: 'maybe' }, undefined]) {
+    assert.throws(
+      () => runtime.control(waiting.run.runId, userId, 'confirm', payload),
+      (error) =>
+        error.statusCode === 409 &&
+        error.message === '当前状态不允许确认' &&
+        error.details.state === 'cancelled'
+    )
+  }
+
+  const completed = runtime.createRun({ userId, scenario: 'knowledge_qa' })
+  attachInitialStream(runtime, completed)
+  advanceUntil(scheduler, runtime, completed.run.runId, userId, (run) => run.state === 'completed')
+  for (const payload of [{ decision: 'maybe' }, {}, undefined]) {
+    assert.throws(
+      () => runtime.control(completed.run.runId, userId, 'confirm', payload),
+      (error) =>
+        error.statusCode === 409 &&
+        error.message === '当前状态不允许确认' &&
+        error.details.state === 'completed'
+    )
+  }
+})
+
 test('参数校验、默认消息、trim 与活动运行冲突', () => {
   const { runtime } = createHarness()
   const userId = 61
@@ -477,7 +565,10 @@ test('参数校验、默认消息、trim 与活动运行冲突', () => {
   )
   assert.throws(
     () => runtime.control(customRun.run.runId, userId, 'confirm', { decision: 'maybe' }),
-    (error) => error.statusCode === 400 && error.message === '请求参数错误'
+    (error) =>
+      error.statusCode === 409 &&
+      error.message === '当前状态不允许确认' &&
+      error.details.state === 'running'
   )
 })
 

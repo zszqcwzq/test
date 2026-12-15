@@ -185,6 +185,10 @@ function shortRunId(runId: string) {
   return runId.slice(0, 8)
 }
 
+function attemptLabel(attempt: number) {
+  return T('第 {attempt} 次尝试').replace('{attempt}', String(attempt))
+}
+
 function isExpanded(toolId: string) {
   return expandedToolIds.value.includes(toolId)
 }
@@ -246,6 +250,14 @@ function updateStep(run: AgentRunSnapshot, step: AgentStep) {
   }
 }
 
+function closeStreamingAssistantMessages(run: AgentRunSnapshot) {
+  for (const message of run.messages) {
+    if (message.role === 'assistant' && message.status === 'streaming') {
+      message.status = 'done'
+    }
+  }
+}
+
 function handleRunEvent(callbackEpoch: number, event: AgentEvent) {
   if (callbackEpoch !== streamEpoch) return
 
@@ -269,6 +281,9 @@ function handleRunEvent(callbackEpoch: number, event: AgentEvent) {
   switch (event.type) {
     case 'run_state':
       run.state = event.state
+      if (event.state === 'cancelled' || event.state === 'completed') {
+        closeStreamingAssistantMessages(run)
+      }
       if (event.error) {
         run.error = event.error
       } else if (event.state !== 'failed') {
@@ -326,11 +341,13 @@ function handleRunEvent(callbackEpoch: number, event: AgentEvent) {
       break
     case 'run_completed':
       run.state = 'completed'
+      closeStreamingAssistantMessages(run)
       streaming.value = false
       run.updatedAt = new Date().toISOString()
       break
     case 'run_cancelled':
       run.state = 'cancelled'
+      closeStreamingAssistantMessages(run)
       streaming.value = false
       run.updatedAt = new Date().toISOString()
       break
@@ -348,6 +365,12 @@ function handleStreamError(callbackEpoch: number, error: Error) {
 
 function handleStreamClose(callbackEpoch: number, controller: AbortController) {
   if (callbackEpoch !== streamEpoch) return
+  if (
+    activeRun.value &&
+    (activeRun.value.state === 'cancelled' || activeRun.value.state === 'completed')
+  ) {
+    closeStreamingAssistantMessages(activeRun.value)
+  }
   streaming.value = false
   submitting.value = false
   if (abortController.value === controller) abortController.value = null
@@ -817,9 +840,7 @@ onBeforeUnmount(() => {
                     </el-tag>
                   </div>
                   <div class="timeline-meta">
-                    <span v-if="step.attempt > 1">{{
-                      T('第 {attempt} 次尝试', { attempt: step.attempt })
-                    }}</span>
+                    <span v-if="step.attempt > 1">{{ attemptLabel(step.attempt) }}</span>
                     <span v-if="step.waitingReason === 'confirmation'">{{
                       T('等待人工确认')
                     }}</span>

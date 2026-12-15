@@ -159,6 +159,7 @@ stateDiagram-v2
 - 创建巡检任务前，步骤为 `waiting + waitingReason=confirmation`，等待人工操作且不自动超时。
 - 工具卡片状态：`pending`、`running`、`waiting_confirmation`、`succeeded`、`failed`、`rejected`。
 - 任一步骤失败后不执行后续 `pending` 步骤；取消时仅当前运行/等待中的步骤置为 `cancelled`。
+- 取消或断流时，已中断的助手消息由 `streaming` 收口为 `done`，前端同步移除流式生成标记，避免残留光标。
 
 ## 6. 场景、工具与延迟
 
