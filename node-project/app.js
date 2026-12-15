@@ -27,6 +27,7 @@ app.use('/stats', auth, requirePermission(PAGE_PERMISSIONS.dashboard), require('
 app.use('/user', auth, requirePermission(PAGE_PERMISSIONS.users), require('./routes/users'))
 app.use('/role', auth, rolesRouter)
 app.use('/permission', auth, permissionRouter)
+app.use('/agent', auth, require('./routes/agent'))
 
 // 404
 app.use((req, res) => {
