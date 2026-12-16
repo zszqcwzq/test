@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, DataBoard, Setting, User } from '@element-plus/icons-vue'
+import { DataBoard, Setting, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import SettingsCenter from '@/components/SettingsCenter.vue'
 import { T } from '@/i18n'
@@ -17,38 +17,26 @@ const settingsVisible = ref(false)
 const activeMenu = computed(() => route.path)
 const pageTitle = computed(() => T(String(route.meta.title ?? '')))
 const menuItems = computed(() =>
-  (
-    [
-      {
-        path: '/dashboard',
-        label: '系统概览',
-        permission: PAGE_PERMISSIONS.dashboard,
-        icon: DataBoard,
-      },
-      {
-        path: '/agent',
-        label: 'AI Agent',
-        icon: ChatDotRound,
-      },
-      {
-        path: '/users',
-        label: '用户设置',
-        permission: PAGE_PERMISSIONS.users,
-        icon: Setting,
-      },
-      {
-        path: '/roles',
-        label: '角色设置',
-        permission: PAGE_PERMISSIONS.roles,
-        icon: User,
-      },
-    ] as {
-      path: string
-      label: string
-      permission?: string
-      icon: typeof DataBoard
-    }[]
-  ).filter((item) => !item.permission || userStore.hasPermission(item.permission)),
+  [
+    {
+      path: '/dashboard',
+      label: '系统概览',
+      permission: PAGE_PERMISSIONS.dashboard,
+      icon: DataBoard,
+    },
+    {
+      path: '/users',
+      label: '用户设置',
+      permission: PAGE_PERMISSIONS.users,
+      icon: Setting,
+    },
+    {
+      path: '/roles',
+      label: '角色设置',
+      permission: PAGE_PERMISSIONS.roles,
+      icon: User,
+    },
+  ].filter((item) => userStore.hasPermission(item.permission)),
 )
 
 const currentRoleLabel = computed(() => roleLabel(userStore.user?.role ?? ''))

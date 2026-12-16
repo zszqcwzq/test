@@ -25,12 +25,6 @@ const router = createRouter({
           meta: { title: '系统概览', permission: PAGE_PERMISSIONS.dashboard },
         },
         {
-          path: 'agent',
-          name: 'agent',
-          component: () => import('@/views/AgentWorkbenchView.vue'),
-          meta: { title: 'AI Agent' },
-        },
-        {
           path: 'users',
           name: 'users',
           component: () => import('@/views/UserSettings.vue'),
