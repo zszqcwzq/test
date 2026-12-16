@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { DataBoard, Setting, User } from '@element-plus/icons-vue'
+import { ChatDotRound, DataBoard, Setting, User } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import SettingsCenter from '@/components/SettingsCenter.vue'
 import { T } from '@/i18n'
@@ -36,7 +36,13 @@ const menuItems = computed(() =>
       permission: PAGE_PERMISSIONS.roles,
       icon: User,
     },
-  ].filter((item) => userStore.hasPermission(item.permission)),
+    {
+      path: '/agent',
+      label: 'AI Agent',
+      permission: null,
+      icon: ChatDotRound,
+    },
+  ].filter((item) => !item.permission || userStore.hasPermission(item.permission)),
 )
 
 const currentRoleLabel = computed(() => roleLabel(userStore.user?.role ?? ''))

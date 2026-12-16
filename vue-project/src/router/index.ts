@@ -37,6 +37,12 @@ const router = createRouter({
           meta: { title: '角色设置', permission: PAGE_PERMISSIONS.roles },
         },
         {
+          path: 'agent',
+          name: 'agent',
+          component: () => import('@/views/AgentDemoView.vue'),
+          meta: { title: 'AI Agent' },
+        },
+        {
           path: 'no-access',
           name: 'no-access',
           component: () => import('@/views/NoAccessView.vue'),
